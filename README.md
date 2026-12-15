@@ -53,3 +53,6 @@ Direct dependencies are listed in `pyproject.toml`; `requirements.txt` pins exac
 pip install -e .
 pip freeze --exclude-editable > requirements.txt
 ```
+
+AI4I is a synthetic dataset designed to reflect real milling-machine data. Say so honestly.
+
