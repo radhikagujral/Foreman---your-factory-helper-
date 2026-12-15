@@ -1,0 +1,12 @@
+.venv/
+.env
+__pycache__/
+.DS_Store
+models/
+data/foreman.db
+data/chroma/
+data/bm25.pkl
+data/docs/manuals/
+data/docs/safety/
+.vscode/
+*.egg-info/
