@@ -56,3 +56,7 @@ pip freeze --exclude-editable > requirements.txt
 
 AI4I is a synthetic dataset designed to reflect real milling-machine data. Say so honestly.
 
+ype: product quality variant (L, M, H), not the machine
+• Air temperature [K], Process temperature [K], Rotational speed [rpm], Torque [Nm], Tool wear [min]: the sensor readings
+• Machine failure: the label (1 = failed)
+• TWF, HDF, PWF, OSF, RNF: which failure type happened (tool wear, heat dissipation, power, overstrain, random)
