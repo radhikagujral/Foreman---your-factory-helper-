@@ -1,59 +1,63 @@
-# Foreman
+# Foreman: Factory Maintenance Copilot
 
-An LLM assistant for factory machines, intended to answer questions from machine manuals, safety documents and SOPs.
+A maintenance copilot for a CNC machining plant. It predicts which machines are likely to fail,
+explains the likely cause, and answers troubleshooting questions from equipment manuals and SOPs
+with citations. Later milestones add a tool-calling diagnosis agent that drafts work orders for
+supervisor approval.
 
-**Status:** early setup. Configuration and the database connection are in place; the rest is still to be built.
+> **Status:** in progress. Done: simulated factory data, failure-prediction model, document
+> ingestion pipeline. Next: hybrid retrieval, cited answers, diagnosis agent, approval dashboard.
+
+## How it works
+
+1. **Sensor data → failure model:** an XGBoost model scores each machine's latest reading for
+   failure risk and likely failure type.
+2. **Documents → RAG:** manuals, safety guides and SOPs are parsed, chunked, embedded and stored
+   in Chroma, with a BM25 keyword index alongside.
+3. **(Coming next)** An LLM agent combines sensor history, the model's prediction and cited manual
+   passages to diagnose problems and draft work orders that a supervisor approves.
+
+## Project structure
+
+```
+foreman/            Python package
+  config.py         paths and settings
+  db.py             SQLite connection helper
+  simulate.py       builds the simulated factory (12 machines, sensor readings, spare parts)
+  model.py          trains the failure model and serves predict_failure_risk()
+  store.py          Chroma collection and embedding model
+  ingest.py         document ingestion: parse, clean, chunk, embed, store, BM25 index
+data/
+  raw/              AI4I dataset (download separately)
+  docs/manifest.csv catalogue of every document in the RAG
+  docs/sops/        synthetic SOPs written for this project
+  docs/manuals/     public equipment manuals (not committed, see Documents)
+  docs/safety/      public OSHA guides (not committed, see Documents)
+evals/              inspection and evaluation scripts
+```
 
 ## Setup
 
-Requires Python 3.13 or later. From the project root:
-
 ```bash
-python3.13 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-pip install --no-deps -e .
-cp .env.example .env
-```
-
-Then fill in `.env`:
-
-| Variable | Purpose |
-| --- | --- |
-| `OPENAI_API_KEY` | Your OpenAI API key |
-| `LLM_MODEL` | Name of the OpenAI model to use |
-
-Some folders are not in git, so create them after cloning:
-
-```bash
-mkdir -p models data/raw data/docs/{manuals,safety,sops}
-```
-
-## Documents
-
-Manuals and safety documents are not in git. Add your own copies to `data/docs/manuals/` and `data/docs/safety/`.
-
-## Layout
-
-| Path | Contents |
-| --- | --- |
-| `foreman/` | Core package: configuration and database access |
-| `app/` | User interface |
-| `evals/` | Evaluations |
-| `notebooks/` | Exploration |
-| `data/raw/` | Raw data |
-| `data/docs/` | Manuals, safety documents and SOPs |
-| `models/` | Trained models (not in git) |
-
-## Dependencies
-
-Direct dependencies are listed in `pyproject.toml`; `requirements.txt` pins exact versions of everything. After adding a package to `pyproject.toml`, install it and refresh the pins:
-
-```bash
 pip install -e .
-pip freeze --exclude-editable > requirements.txt
+cp .env.example .env        # then add your API key
 ```
 
+On macOS, XGBoost needs OpenMP: `brew install libomp`.
+
+1. Download the AI4I dataset (see below) into `data/raw/ai4i2020.csv`.
+2. Download the documents listed under **Documents** into `data/docs/manuals/` and
+   `data/docs/safety/`, using the file names in `data/docs/manifest.csv`.
+3. Run:
+
+```bash
+python -m foreman.simulate     # build the simulated factory in SQLite
+python -m foreman.model        # train and save the failure model
+python -m foreman.ingest       # ingest documents into Chroma + BM25
+```
 
 ## Failure prediction model
 
@@ -91,6 +95,75 @@ describe the failure itself and would leak the answer.
 
 Failure-type classifier: 0.936 accuracy (5-fold cross-validation).
 
-**Limitations:** synthetic data; each reading is treated independently (no time-series features
-yet); random split rather than time-based; predicted risk scores are not calibrated probabilities.
+## Documents
 
+The RAG knowledge base has 15 documents, catalogued in `data/docs/manifest.csv`.
+
+**Third-party documents (not included in this repo):** these are copyrighted by their publishers,
+so they are gitignored. Download them from the links below and save them under the file names in
+the manifest.
+
+| Document | Type | Link |
+| --- | --- | --- |
+| Haas Mill Operator's Manual (NGC, 2025) | Manual | <link> |
+| Haas Lathe Operator's Manual (NGC, 2025) | Manual | <link> |
+| Tormach 1500MX Operator's Manual | Manual | <link> |
+| Grizzly G0935 Mill/Drill Owner's Manual | Manual | <link> |
+| Dynomax Spindle Manual | Manual | <link> |
+| FUCHS Coolant Management Guide | Manual | <link> |
+| OSHA 3120: Control of Hazardous Energy (Lockout/Tagout) | Safety | [osha.gov](https://www.osha.gov/sites/default/files/publications/OSHA3120.pdf) |
+| OSHA 3170: Safeguarding Equipment and Protecting Employees from Amputations | Safety | [osha.gov](https://www.osha.gov/Publications/osha3170.pdf) |
+
+**Synthetic SOPs (included):** the seven SOPs in `data/docs/sops/` were written for this project.
+They describe procedures for the simulated plant (tool wear, heat dissipation, power failure,
+overstrain, lockout/tagout, coolant maintenance, work-order priority). Their warning limits mirror
+the failure rules in the AI4I dataset, so the RAG and the model describe failures consistently.
+They are **not** real safety procedures.
+
+**Fictional machine models:** the plant's machines (VM-200, VM-350, HM-500) are fictional. For
+realism, each is mapped to a real public manual: VM-200 → Tormach 1500MX, VM-350 → Haas mill,
+HM-500 → Grizzly G0935. The Haas lathe manual is tagged `cnc_lathe` and is excluded by metadata
+filters for questions about the plant's milling machines.
+
+## Ingestion and chunking
+
+`python -m foreman.ingest` reads the manifest and, for each document:
+
+1. computes a SHA-256 hash and **skips unchanged files** (incremental ingestion; deleted documents
+   are removed from the index)
+2. converts PDFs to Markdown page by page with `pymupdf4llm`, keeping headings and tables
+3. removes noise: copyright footers, picture-callout text, legal and warranty pages, and
+   tables of contents
+4. splits by Markdown headings (six levels), carrying the last heading across page breaks, then
+   into pieces of up to 1,200 characters with 150 characters of overlap
+5. prefixes each chunk with its document title and section path before embedding
+   (`BAAI/bge-small-en-v1.5`), and stores text, vector and metadata in Chroma
+6. rebuilds a BM25 keyword index for hybrid search
+
+**Chunk cleaning results** (measured with `evals/inspect_chunks.py`):
+
+| Metric | Before cleaning | After cleaning |
+| --- | --- | --- |
+| Total chunks | 3,670 | 4,748 |
+| Chunks with no section heading | 2,443 (67%) | 5 (0.1%) |
+| Table-of-contents chunks | 73 | 0 |
+| Average chunk length | – | 563 characters |
+
+Total chunks went up because splitting on six heading levels produces smaller, single-topic sections.
+
+## Limitations
+
+- The sensor data is synthetic, and the factory is simulated.
+- Readings are treated independently (no time-series features); the split is random, not time-based.
+- Predicted risk scores are not calibrated probabilities.
+- The SOPs are synthetic and must not be used as real safety guidance.
+
+## Roadmap
+
+- [x] Simulated factory and failure-prediction model
+- [x] Document ingestion with chunk cleaning
+- [ ] Hybrid retrieval (vector + BM25) with re-ranking, and RAG evaluation
+- [ ] Cited answers from manuals
+- [ ] Tool-calling diagnosis agent
+- [ ] Work-order drafting with supervisor approval (dashboard)
+- [ ] MCP server, Docker, evals in CI
