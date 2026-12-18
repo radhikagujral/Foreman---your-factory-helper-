@@ -7,7 +7,21 @@ COLS = ["udi", "product_id", "quality", "air_temp_k", "process_temp_k", "rpm",
 MACHINES = [f"M-{i:02d}" for i in range(1, 13)]
 MODEL_OF = {m: ("VM-200" if i < 4 else "VM-350" if i < 8 else "HM-500")
             for i, m in enumerate(MACHINES)}
-
+# demo
+def inject_fault(machine_id="M-07"):
+    """Append a few readings showing overstrain: rising torque, high tool wear, falling rpm."""
+    with get_conn() as conn:
+        last = pd.read_sql("SELECT * FROM sensor_readings WHERE machine_id = ? ORDER BY ts DESC LIMIT 1",
+                           conn, params=(machine_id,))
+        rows = []
+        for i in range(1, 7):
+            r = last.iloc[0].to_dict()
+            r.update(ts=str(pd.Timestamp(r["ts"]) + pd.Timedelta(minutes=10 * i)),
+                     torque_nm=55 + 2 * i, rpm=1350 - 10 * i, tool_wear_min=200 + 3 * i,
+                     failure=0, twf=0, hdf=0, pwf=0, osf=0, rnf=0)
+            rows.append(r)
+        pd.DataFrame(rows).to_sql("sensor_readings", conn, if_exists="append", index=False)
+# demo end 
 def main():
     df = pd.read_csv(DATA / "raw" / "ai4i2020.csv")
     df.columns = COLS

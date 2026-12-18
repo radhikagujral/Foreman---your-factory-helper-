@@ -171,3 +171,8 @@ Total chunks went up because splitting on six heading levels produces smaller, s
 
 
 "re-ranking lifted hit at one from 0.68 to 0.84."
+ Mode | Hit@1 | Hit@5 |
+| --- | --- | --- |
+| vector | 0.68 | 0.96 |
+| hybrid | 0.68 | 0.92 |
+| hybrid_rerank | 0.84 | 1.00 |
