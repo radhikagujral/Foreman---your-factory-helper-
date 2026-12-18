@@ -1,0 +1,30 @@
+question,expected_doc_id,expected_keyword,answerable
+At how many minutes of tool wear must a cutting tool be replaced?,SOP-01,200 minutes,1
+When should a cutting tool be inspected for wear?,SOP-01,180 minutes,1
+Which temperature difference and spindle speed signal a risk of heat dissipation failure?,SOP-02,8.6 K,1
+What spindle power range should be kept to avoid a power failure?,SOP-03,"3,500 W",1
+What is the overstrain limit for M-quality products?,SOP-04,"12,000",1
+Which spindle bearing part fits the HM-500?,SOP-04,SB-7310,1
+How often should the coolant filter CF-90 be replaced?,SOP-06,Monthly,1
+What priority should a work order get if a required part is out of stock?,SOP-07,out of stock,1
+Is pressing the emergency stop enough before working inside the machine enclosure?,SOP-05,not energy isolation,1
+How long can the spindle sit idle before the warm-up program must be run?,MAN-HAAS-MILL,idle for more than,1
+Which spindle warm-up program comes with the mill and how long does it run?,MAN-HAAS-MILL,O09220,1
+What does the Low Air alarm mean?,MAN-HAAS-MILL,too low to operate pneumatic,1
+The mill/drill does not start or the breaker trips right after startup. What are the possible causes?,MAN-GRIZZLY-G0935,E-STOP button,1
+The machine stalls or seems underpowered. What should I check?,MAN-GRIZZLY-G0935,Belt slipping,1
+What lubrication interval should the automatic oiler use at a 50% duty cycle?,MAN-TORMACH-1500MX,480 minutes,1
+What actuation time should the automatic oiler be set to?,MAN-TORMACH-1500MX,4 seconds,1
+When is a spindle run-in procedure required?,MAN-DYNOMAX-SPINDLE,bearings are replaced,1
+After long downtime how do you decide whether a grease-lubricated spindle must be run in again?,MAN-DYNOMAX-SPINDLE,test certificate,1
+How often should coolant pH be checked?,MAN-FUCHS-COOLANT,at least weekly,1
+What tool is used to measure coolant concentration on the shop floor?,MAN-FUCHS-COOLANT,refractometer,1
+What does a high coolant pH value indicate?,MAN-FUCHS-COOLANT,incorrect materials,1
+What is the difference between a lockout device and a tagout device?,SAF-LOTO,"Tagout devices, by contrast",1
+What must the authorized employee check about stored or residual energy before starting work?,SAF-LOTO,stored or residual energy,1
+What is the point of operation on a machine?,SAF-AMPUTATION,point of operation,1
+What are in-running nip points?,SAF-AMPUTATION,nip point,1
+What is the warranty period for the VM-200 spindle motor?,,,0
+How do I calibrate the laser tool setter on the HM-500?,,,0
+What does a replacement spindle bearing cost?,,,0
+Who is the maintenance manager for Line 2?,,,0

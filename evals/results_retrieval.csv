@@ -1,0 +1,76 @@
+mode,question,expected,hit_rank,top_result
+vector,At how many minutes of tool wear must a cutting tool be replaced?,SOP-01,1,SOP-01 | SOP-01: Tool wear inspection and tool change > Plant limits
+vector,When should a cutting tool be inspected for wear?,SOP-01,3,SOP-01 | SOP-01: Tool wear inspection and tool change > Safety
+vector,Which temperature difference and spindle speed signal a risk of heat dissipation failure?,SOP-02,2,SOP-02 | SOP-02: Heat dissipation failure: spindle and coolant overheating response > Why it happens
+vector,What spindle power range should be kept to avoid a power failure?,SOP-03,1,SOP-03 | SOP-03: Power failure: spindle motor and drive faults > Corrective actions
+vector,What is the overstrain limit for M-quality products?,SOP-04,1,SOP-04 | SOP-04: Overstrain (torque overload) response > Warning signs
+vector,Which spindle bearing part fits the HM-500?,SOP-04,4,SOP-03 | SOP-03: Power failure: spindle motor and drive faults > Parts commonly needed
+vector,How often should the coolant filter CF-90 be replaced?,SOP-06,3,SOP-06 | SOP-06: Coolant system maintenance > Replacing the coolant filter (CF-90)
+vector,What priority should a work order get if a required part is out of stock?,SOP-07,1,SOP-07 | SOP-07: Work order priority rules > Rules
+vector,Is pressing the emergency stop enough before working inside the machine enclosure?,SOP-05,MISS,MAN-TORMACH-1500MX | 1.4.2 Operational Safety > General
+vector,How long can the spindle sit idle before the warm-up program must be run?,MAN-HAAS-MILL,1,MAN-HAAS-MILL | 4.44 Spindle Warm-Up
+vector,Which spindle warm-up program comes with the mill and how long does it run?,MAN-HAAS-MILL,1,MAN-HAAS-MILL | 4.44 Spindle Warm-Up
+vector,What does the Low Air alarm mean?,MAN-HAAS-MILL,5,MAN-HAAS-MILL | 9.1.176 426 - Alarm on Unconfigured Tool
+vector,The mill/drill does not start or the breaker trips right after startup. What are the possible causes?,MAN-GRIZZLY-G0935,1,MAN-GRIZZLY-G0935 | SECTION 7: SERVICE > Troubleshooting > Motor & Electrical
+vector,The machine stalls or seems underpowered. What should I check?,MAN-GRIZZLY-G0935,1,MAN-GRIZZLY-G0935 | SECTION 7: SERVICE > Troubleshooting > Motor & Electrical
+vector,What lubrication interval should the automatic oiler use at a 50% duty cycle?,MAN-TORMACH-1500MX,4,MAN-TORMACH-1500MX | 4: INSTALLATION > 4.6 Factory-Assembled Machine Setup > About Actuation Time
+vector,What actuation time should the automatic oiler be set to?,MAN-TORMACH-1500MX,1,MAN-TORMACH-1500MX | Specify the Actuation Time
+vector,When is a spindle run-in procedure required?,MAN-DYNOMAX-SPINDLE,1,MAN-DYNOMAX-SPINDLE | RUN-IN PROCEDURE
+vector,After long downtime how do you decide whether a grease-lubricated spindle must be run in again?,MAN-DYNOMAX-SPINDLE,1,MAN-DYNOMAX-SPINDLE | RUN-IN PROCEDURE
+vector,How often should coolant pH be checked?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | EFFECTIVE MONITORING > MONITORING pH LEVELS
+vector,What tool is used to measure coolant concentration on the shop floor?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | COOLANT MONITORING > REFRACTOMETERS
+vector,What does a high coolant pH value indicate?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | EFFECTIVE MONITORING > THE pH SCALE
+vector,What is the difference between a lockout device and a tagout device?,SAF-LOTO,1,SAF-LOTO | Background > What is “lockout/tagout”?
+vector,What must the authorized employee check about stored or residual energy before starting work?,SAF-LOTO,1,SAF-LOTO | What must workers do before they begin service or maintenance activities?
+vector,What is the point of operation on a machine?,SAF-AMPUTATION,2,MAN-TORMACH-1500MX | PURPOSE AND SCOPE OF THIS DOCUMENT
+vector,What are in-running nip points?,SAF-AMPUTATION,1,SAF-AMPUTATION | Recognizing Amputation Hazards
+hybrid,At how many minutes of tool wear must a cutting tool be replaced?,SOP-01,1,SOP-01 | SOP-01: Tool wear inspection and tool change > Plant limits
+hybrid,When should a cutting tool be inspected for wear?,SOP-01,MISS,SOP-01 | SOP-01: Tool wear inspection and tool change > Safety
+hybrid,Which temperature difference and spindle speed signal a risk of heat dissipation failure?,SOP-02,2,SOP-02 | SOP-02: Heat dissipation failure: spindle and coolant overheating response > Why it happens
+hybrid,What spindle power range should be kept to avoid a power failure?,SOP-03,4,SOP-03 | SOP-03: Power failure: spindle motor and drive faults > Purpose
+hybrid,What is the overstrain limit for M-quality products?,SOP-04,1,SOP-04 | SOP-04: Overstrain (torque overload) response > Warning signs
+hybrid,Which spindle bearing part fits the HM-500?,SOP-04,1,SOP-04 | SOP-04: Overstrain (torque overload) response > Parts commonly needed
+hybrid,How often should the coolant filter CF-90 be replaced?,SOP-06,3,SOP-06 | SOP-06: Coolant system maintenance > Replacing the coolant filter (CF-90)
+hybrid,What priority should a work order get if a required part is out of stock?,SOP-07,1,SOP-07 | SOP-07: Work order priority rules > Rules
+hybrid,Is pressing the emergency stop enough before working inside the machine enclosure?,SOP-05,4,MAN-HAAS-MILL | CAUTION:
+hybrid,How long can the spindle sit idle before the warm-up program must be run?,MAN-HAAS-MILL,1,MAN-HAAS-MILL | 4.44 Spindle Warm-Up
+hybrid,Which spindle warm-up program comes with the mill and how long does it run?,MAN-HAAS-MILL,1,MAN-HAAS-MILL | 4.44 Spindle Warm-Up
+hybrid,What does the Low Air alarm mean?,MAN-HAAS-MILL,2,MAN-HAAS-MILL | T3.1: Mill Control Icons
+hybrid,The mill/drill does not start or the breaker trips right after startup. What are the possible causes?,MAN-GRIZZLY-G0935,1,MAN-GRIZZLY-G0935 | SECTION 7: SERVICE > Troubleshooting > Motor & Electrical
+hybrid,The machine stalls or seems underpowered. What should I check?,MAN-GRIZZLY-G0935,1,MAN-GRIZZLY-G0935 | SECTION 7: SERVICE > Troubleshooting > Motor & Electrical
+hybrid,What lubrication interval should the automatic oiler use at a 50% duty cycle?,MAN-TORMACH-1500MX,1,MAN-TORMACH-1500MX | About the Automatic Oiler
+hybrid,What actuation time should the automatic oiler be set to?,MAN-TORMACH-1500MX,2,MAN-TORMACH-1500MX | 4.6.2 Set Up the Automatic Oiler > Specify the Actuation Time
+hybrid,When is a spindle run-in procedure required?,MAN-DYNOMAX-SPINDLE,1,MAN-DYNOMAX-SPINDLE | RUN-IN PROCEDURE
+hybrid,After long downtime how do you decide whether a grease-lubricated spindle must be run in again?,MAN-DYNOMAX-SPINDLE,1,MAN-DYNOMAX-SPINDLE | RUN-IN PROCEDURE
+hybrid,How often should coolant pH be checked?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | EFFECTIVE MONITORING > MONITORING pH LEVELS
+hybrid,What tool is used to measure coolant concentration on the shop floor?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | COOLANT MONITORING > MONITORING COOLANT CONCENTRATION
+hybrid,What does a high coolant pH value indicate?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | EFFECTIVE MONITORING > THE pH SCALE
+hybrid,What is the difference between a lockout device and a tagout device?,SAF-LOTO,MISS,SAF-LOTO | What are the limitations of tagout devices?
+hybrid,What must the authorized employee check about stored or residual energy before starting work?,SAF-LOTO,1,SAF-LOTO | What must workers do before they begin service or maintenance activities?
+hybrid,What is the point of operation on a machine?,SAF-AMPUTATION,1,SAF-AMPUTATION | Mechanical power press point of operation safeguards must accomplish the following goals:
+hybrid,What are in-running nip points?,SAF-AMPUTATION,1,SAF-AMPUTATION | Recognizing Amputation Hazards
+hybrid_rerank,At how many minutes of tool wear must a cutting tool be replaced?,SOP-01,1,SOP-01 | SOP-01: Tool wear inspection and tool change > Plant limits
+hybrid_rerank,When should a cutting tool be inspected for wear?,SOP-01,1,SOP-01 | SOP-01: Tool wear inspection and tool change > Plant limits
+hybrid_rerank,Which temperature difference and spindle speed signal a risk of heat dissipation failure?,SOP-02,1,SOP-02 | SOP-02: Heat dissipation failure: spindle and coolant overheating response > Warning signs
+hybrid_rerank,What spindle power range should be kept to avoid a power failure?,SOP-03,2,SOP-03 | SOP-03: Power failure: spindle motor and drive faults > Purpose
+hybrid_rerank,What is the overstrain limit for M-quality products?,SOP-04,1,SOP-04 | SOP-04: Overstrain (torque overload) response > Warning signs
+hybrid_rerank,Which spindle bearing part fits the HM-500?,SOP-04,1,SOP-04 | SOP-04: Overstrain (torque overload) response > Parts commonly needed
+hybrid_rerank,How often should the coolant filter CF-90 be replaced?,SOP-06,1,SOP-06 | SOP-06: Coolant system maintenance > Schedule
+hybrid_rerank,What priority should a work order get if a required part is out of stock?,SOP-07,1,SOP-07 | SOP-07: Work order priority rules > Rules
+hybrid_rerank,Is pressing the emergency stop enough before working inside the machine enclosure?,SOP-05,2,MAN-TORMACH-1500MX | 1.4.2 Operational Safety > General
+hybrid_rerank,How long can the spindle sit idle before the warm-up program must be run?,MAN-HAAS-MILL,1,MAN-HAAS-MILL | 4.44 Spindle Warm-Up
+hybrid_rerank,Which spindle warm-up program comes with the mill and how long does it run?,MAN-HAAS-MILL,1,MAN-HAAS-MILL | 4.44 Spindle Warm-Up
+hybrid_rerank,What does the Low Air alarm mean?,MAN-HAAS-MILL,1,MAN-HAAS-MILL | T3.1: Mill Control Icons
+hybrid_rerank,The mill/drill does not start or the breaker trips right after startup. What are the possible causes?,MAN-GRIZZLY-G0935,2,MAN-GRIZZLY-G0935 | Additional Safety for Mill/Drills
+hybrid_rerank,The machine stalls or seems underpowered. What should I check?,MAN-GRIZZLY-G0935,1,MAN-GRIZZLY-G0935 | SECTION 7: SERVICE > Troubleshooting > Motor & Electrical
+hybrid_rerank,What lubrication interval should the automatic oiler use at a 50% duty cycle?,MAN-TORMACH-1500MX,1,MAN-TORMACH-1500MX | About the Automatic Oiler
+hybrid_rerank,What actuation time should the automatic oiler be set to?,MAN-TORMACH-1500MX,5,MAN-TORMACH-1500MX | 4: INSTALLATION > 4.6 Factory-Assembled Machine Setup > About Actuation Time
+hybrid_rerank,When is a spindle run-in procedure required?,MAN-DYNOMAX-SPINDLE,1,MAN-DYNOMAX-SPINDLE | RUN-IN PROCEDURE
+hybrid_rerank,After long downtime how do you decide whether a grease-lubricated spindle must be run in again?,MAN-DYNOMAX-SPINDLE,1,MAN-DYNOMAX-SPINDLE | RUN-IN PROCEDURE
+hybrid_rerank,How often should coolant pH be checked?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | EFFECTIVE MONITORING > MONITORING pH LEVELS
+hybrid_rerank,What tool is used to measure coolant concentration on the shop floor?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | COOLANT MONITORING > REFRACTOMETERS
+hybrid_rerank,What does a high coolant pH value indicate?,MAN-FUCHS-COOLANT,1,MAN-FUCHS-COOLANT | EFFECTIVE MONITORING > THE pH SCALE
+hybrid_rerank,What is the difference between a lockout device and a tagout device?,SAF-LOTO,1,SAF-LOTO | Background > What is “lockout/tagout”?
+hybrid_rerank,What must the authorized employee check about stored or residual energy before starting work?,SAF-LOTO,1,SAF-LOTO | How does the standard apply to general industry service and maintenance operations?
+hybrid_rerank,What is the point of operation on a machine?,SAF-AMPUTATION,1,SAF-AMPUTATION | Mechanical power press point of operation safeguards must accomplish the following goals:
+hybrid_rerank,What are in-running nip points?,SAF-AMPUTATION,1,SAF-AMPUTATION | Recognizing Amputation Hazards

@@ -166,4 +166,8 @@ Total chunks went up because splitting on six heading levels produces smaller, s
 - [ ] Cited answers from manuals
 - [ ] Tool-calling diagnosis agent
 - [ ] Work-order drafting with supervisor approval (dashboard)
-- [ ] MCP server, Docker, evals in CI
+- [ ] MCP server, Docker, evals in 
+
+
+
+"re-ranking lifted hit at one from 0.68 to 0.84."
