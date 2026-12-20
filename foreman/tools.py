@@ -3,6 +3,7 @@ import pandas as pd
 from .db import get_conn
 from .model import predict_failure_risk as _predict_risk
 from .retrieve import search
+from .workorders import draft_work_order, list_work_orders
 
 SENSORS = ["air_temp_k", "process_temp_k", "rpm", "torque_nm", "tool_wear_min"]
 
@@ -116,8 +117,22 @@ TOOL_SCHEMAS = [
          ["part"]),
     tool("list_at_risk_machines", "List the machines with the highest failure risk right now.",
          {"top_n": {"type": "integer"}}, []),
+    tool("draft_work_order", "Draft a maintenance work order for a supervisor to approve. "
+         "Priority is set automatically from SOP-07. The work order is NOT released until a person approves it.",
+         {**MID,
+          "likely_cause": {"type": "string", "description": "e.g. 'power failure: spindle overload'"},
+          "evidence": {"type": "string", "description": "Risk score and unusual readings that support the cause"},
+          "steps": {"type": "array", "items": {"type": "string"}, "description": "Inspection and repair steps from the SOP"},
+          "safety": {"type": "array", "items": {"type": "string"}, "description": "Safety precautions, including lockout/tagout (SOP-05)"},
+          "parts": {"type": "array", "items": {"type": "string"}, "description": "Part numbers needed that fit this machine, e.g. ['SB-7205']"},
+          "sources": {"type": "array", "items": {"type": "string"}, "description": "Documents used, e.g. ['SOP-03', 'SOP-05']"},
+          "safety_risk": {"type": "boolean", "description": "True only if people could be hurt (smoke, fire, electrical damage)"}},
+         ["machine_id", "likely_cause", "evidence", "steps", "safety"]),
+    tool("list_work_orders", "List work orders, optionally by status.",
+         {"status": {"type": "string", "enum": ["pending_approval", "approved", "rejected"]}}, []),
 ]
 
 FUNCTIONS = {"get_machine_info": get_machine_info, "get_sensor_history": get_sensor_history,
              "predict_failure_risk": predict_failure_risk, "search_manuals": search_manuals,
-             "check_spare_parts": check_spare_parts, "list_at_risk_machines": list_at_risk_machines}
+             "check_spare_parts": check_spare_parts, "list_at_risk_machines": list_at_risk_machines,
+             "draft_work_order": draft_work_order, "list_work_orders": list_work_orders}

@@ -185,3 +185,64 @@ Total chunks went up because splitting on six heading levels produces smaller, s
 - Faithfulness: 0.96 average share of answer claims supported by retrieved passages (25 answerable questions)
 - Refusals: 4/4 unanswerable questions correctly answered "Not found in the manuals."
 - Caveat: the judge is the same model that generates answers; a separate, stronger judge is on the roadmap.
+
+## Agent
+
+Foreman's agent answers maintenance questions by calling tools in a loop (the ReAct pattern):
+the LLM decides which tool to call, the code runs it, the result goes back to the LLM, and it repeats until it can answer.
+It runs on a free local model (Gemma 4 via Ollama) through the OpenAI-compatible API.
+
+```bash
+python -m foreman.agent "What is the failure risk for M-07 and what should we do?"
+```
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `get_machine_info` | Machine type, model and line |
+| `get_sensor_history` | Recent readings with latest, mean, min, max and trend |
+| `predict_failure_risk` | XGBoost risk, alert flag, likely failure type, matching SOP id and machine model |
+| `search_manuals` | Hybrid search (vector + BM25 + re-ranker) over SOPs, manuals and OSHA guides |
+| `check_spare_parts` | Stock by name or part number, with `fits_this_machine` for the given machine |
+| `list_at_risk_machines` | Machines ranked by current risk |
+| `draft_work_order` | Drafts a work order with SOP-07 priority; status `pending_approval` |
+| `list_work_orders` | Work orders by status |
+
+Example run (fault injected on M-07): `predict_failure_risk` → `search_manuals` (SOP-03) →
+`check_spare_parts` → `search_manuals` (SOP-05 lockout/tagout) → `draft_work_order` → answer with citations.
+
+### Human in the loop
+
+The agent can only **draft** work orders. Approving and rejecting are not agent tools: a supervisor does it
+(`python -m foreman.workorders approve 1 "<name>"`, or in the dashboard). Rejections require a reason.
+Priority is computed in code from SOP-07 using real data (active alert → High, part out of stock → High,
+safety risk → Critical), not chosen by the LLM. Duplicate pending work orders for the same machine are blocked.
+
+### Design choices
+
+- **Deterministic facts live in code, not the prompt.** Failure type → SOP id, part compatibility and
+  work order priority are computed by the tools; the LLM decides what to look up and writes the answer.
+- **Tool errors go back to the model** instead of crashing the loop, so it can correct itself.
+- **Guardrails:** max 8 steps, tool results capped in size, tool output treated as data (prompt-injection defence).
+- **Every run returns a trace** of tool calls, used for debugging and shown in the dashboard.
+
+### How I debugged the agent
+
+| Run | Problem | Cause | Fix |
+| --- | --- | --- | --- |
+| 1 | Generic advice, no citations | Loose instructions | Explicit step-by-step workflow in the system prompt |
+| 2 | Retrieved a mill's "power feed" page instead of SOP-03 | The model set `doc_type="manual"` itself, filtering out every SOP | `enum` and a clear description on `doc_type`; risk tool returns the SOP id |
+| 3 | Recommended motor brushes that don't fit M-07 (VM-350) | The agent never knew the machine's model | Risk tool returns the model; parts tool returns `fits_this_machine` |
+| 4 | Lockout/tagout answer was only a disclaimer line | Tool results were cut at 4,000 characters, hiding the procedure steps | Raised the limit; cite by document name ([SOP-03]) |
+
+Lesson: tool descriptions are part of the prompt, and most agent bugs were missing context or unclear tools,
+not the model being "dumb".
+
+### Notes
+
+- **macOS crash fix:** PyTorch and XGBoost each load their own OpenMP library; together they segfaulted.
+  `agent.py` sets `OMP_NUM_THREADS=1` and imports XGBoost first.
+- **Ollama context:** start the server with `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`, so tool results
+  aren't silently dropped from the context.
+- **Not modelled yet:** SOP-07 rule 3 (raise priority if the machine is the only one able to run an urgent order).
