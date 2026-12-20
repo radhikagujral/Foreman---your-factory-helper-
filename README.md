@@ -58,7 +58,11 @@ python -m foreman.simulate     # build the simulated factory in SQLite
 python -m foreman.model        # train and save the failure model
 python -m foreman.ingest       # ingest documents into Chroma + BM25
 ```
-
+### Running with a free local model (Ollama)
+1. Install Ollama: `brew install ollama`, then `ollama serve` (or `brew services start ollama`)
+2. Pull a model: `ollama pull gemma4:e4b`
+3. Copy `.env.example` to `.env`. The code uses Ollama's OpenAI-compatible endpoint,
+   so switching to OpenAI or another provider only means changing `.env`.
 ## Failure prediction model
 
 **Data:** [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/) (UCI), a synthetic
@@ -176,3 +180,8 @@ Total chunks went up because splitting on six heading levels produces smaller, s
 | vector | 0.68 | 0.96 |
 | hybrid | 0.68 | 0.92 |
 | hybrid_rerank | 0.84 | 1.00 |
+
+**Generation** (local Gemma 4 via Ollama, LLM-as-judge):
+- Faithfulness: 0.96 average share of answer claims supported by retrieved passages (25 answerable questions)
+- Refusals: 4/4 unanswerable questions correctly answered "Not found in the manuals."
+- Caveat: the judge is the same model that generates answers; a separate, stronger judge is on the roadmap.

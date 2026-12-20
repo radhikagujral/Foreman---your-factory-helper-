@@ -1,8 +1,8 @@
 from openai import OpenAI
-from .config import LLM_MODEL
+from .config import LLM_MODEL,LLM_BASE_URL
 from .retrieve import search
 
-client = OpenAI()
+client = OpenAI(base_url=LLM_BASE_URL)
 SYSTEM = """You are Foreman, a maintenance assistant for a CNC machining plant.
 Answer ONLY using the numbered passages provided. Cite every statement like [1] or [2][3].
 If the passages contain safety warnings relevant to the task, list them under "Safety".

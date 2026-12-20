@@ -17,7 +17,7 @@ def inject_fault(machine_id="M-07"):
         for i in range(1, 7):
             r = last.iloc[0].to_dict()
             r.update(ts=str(pd.Timestamp(r["ts"]) + pd.Timedelta(minutes=10 * i)),
-                     torque_nm=55 + 2 * i, rpm=1350 - 10 * i, tool_wear_min=200 + 3 * i,
+                     torque_nm=80 + 2 * i, rpm=1350 - 10 * i, tool_wear_min=200 + 3 * i,
                      failure=0, twf=0, hdf=0, pwf=0, osf=0, rnf=0)
             rows.append(r)
         pd.DataFrame(rows).to_sql("sensor_readings", conn, if_exists="append", index=False)

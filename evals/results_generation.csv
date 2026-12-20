@@ -1,0 +1,132 @@
+question,answerable,refused,faithfulness,unsupported_claims,answer
+At how many minutes of tool wear must a cutting tool be replaced?,1,False,1.0,,A cutting tool must be replaced at or before 200 minutes [1].
+When should a cutting tool be inspected for wear?,1,False,1.0,,A cutting tool should be inspected at 180 minutes of tool wear [1].
+Which temperature difference and spindle speed signal a risk of heat dissipation failure?,1,False,1.0,,"A risk is signaled when the process temperature is less than 8.6 K above air temperature while the spindle runs below 1,380 rpm [1].
+
+Safety
+*   Spindle or motor housing hot to the touch, or a temperature alarm on the control [1].
+*   Low coolant flow, foaming coolant or a blocked coolant filter [1].
+*   Cooling fan noisy, slow or stopped [1].
+*   There is any smell of burning insulation or smoke from the motor: stop, isolate and call the electrical maintenance engineer [4]."
+What spindle power range should be kept to avoid a power failure?,1,False,1.0,,"The spindle power should be kept between 3,500 W and 9,000 W [2][3].
+
+Safety
+*   To avoid injury, disconnect electrical power when performing ANY maintenance or service on equipment [4][5].
+*   Trained personnel should always wait a few minutes after opening of the main disconnect before opening the door of the cabinet [4].
+*   Do not overload the precision spindle assembly and/or its components [4].
+*   Opening or removing covers and/or guards may expose personnel to dangerous hazards [5]."
+What is the overstrain limit for M-quality products?,1,False,1.0,,"The overstrain limit for M-quality products is 12,000 min·Nm [1].
+
+Safety
+*   Spindle load alarm, chatter, vibration or unusual noise [1].
+*   Foreman alert with likely failure type ""overstrain failure"" [1]."
+Which spindle bearing part fits the HM-500?,1,False,1.0,,The spindle bearing that fits the HM-500 is SB-7310 [1][3].
+How often should the coolant filter CF-90 be replaced?,1,False,1.0,,"The coolant filter CF-90 should be replaced monthly, or when flow drops [1].
+
+Safety
+When replacing the coolant filter (CF-90), stop the machine and apply lockout/tagout (SOP-05), including the coolant pump [3]."
+What priority should a work order get if a required part is out of stock?,1,False,1.0,,A work order should be marked **High** if a needed part is out of stock [1]. This is also listed as a reason to use the High priority level [2].
+Is pressing the emergency stop enough before working inside the machine enclosure?,1,False,1.0,,"No, pressing the emergency stop is not sufficient for energy isolation when working inside the enclosure [2].
+
+When entering the enclosure to complete tasks, you must press either the [EMERGENCY STOP] or power off the machine, and put a safety tag on the control pendant to alert others [5]. Alternatively, for maintenance or cleaning, you should press [EMERGENCY STOP] or [POWER OFF] before entering the enclosure [3].
+
+**Safety**
+*   Never work inside the enclosure with only the emergency stop or Feed Hold pressed; these are not energy isolation [2].
+*   When you must enter the enclosure to complete tasks, press [EMERGENCY STOP] or power off the machine [5].
+*   Put a safety tag on the control pendant to alert other people that you are inside the machine, and that they must not turn on or operate the machine [5]."
+How long can the spindle sit idle before the warm-up program must be run?,1,False,1.0,,The spindle warm-up program must be run if the machine's spindle has been idle for more than four days [1].
+Which spindle warm-up program comes with the mill and how long does it run?,1,False,1.0,,"The machine includes a 20-minute warm-up program (O09220) [1]. The program takes 20 minutes to complete [2].
+
+Safety
+Always have a tool loaded in the spindle during warm up [2]. Qualified personal should check whether the spindle must be run in again [4]."
+What does the Low Air alarm mean?,1,False,1.0,,The Low Air (Alarm) means that the air pressure to the machine is too low to operate pneumatic systems [1]. The machine will not operate until this condition is corrected [1]. You may need a higher-capacity air compressor [1].
+The mill/drill does not start or the breaker trips right after startup. What are the possible causes?,1,False,1.0,,"Possible causes include:
+*   The E-STOP button is depressed or at fault [2].
+*   The headstock cover was removed or the safety switch is at fault [2].
+*   A machine fuse is blown [2].
+*   The power supply voltage or circuit size is incorrect [2].
+*   The power supply circuit breaker is tripped or a fuse is blown [2].
+*   Wiring is broken, disconnected, or corroded [2].
+*   Motor brushes are worn out [2].
+*   The circuit board is at fault [2].
+*   The FOR/OFF/REV switch is at fault [2].
+*   The potentiometer is at fault [2].
+*   The column power connection port is at fault [2].
+*   The motor or motor bearings are at fault [2].
+
+Safety
+*   Firmly secure the cutting tool or drill bit so it does not fly out of the spindle during operation [1].
+*   To reduce the risk of electrocution or injury from unexpected startup, ensure the mill/drill is turned OFF, disconnected from power, and all moving parts have come to a complete stop before changing cutting tools or starting any inspection, adjustment, or maintenance procedure [1]."
+The machine stalls or seems underpowered. What should I check?,1,False,1.0,,"The following items should be checked when the machine stalls or is underpowered:
+
+**Causes and Checks:**
+*   The feed rate or cutting speed may be too fast [1].
+*   The cutter/bit may be incorrect, or the machine may be undersized for the task [1].
+*   The workpiece material may be wrong [1].
+*   Belt slipping or pulleys may be misaligned [1].
+*   Motor brushes may be worn out [1].
+*   Pulley may be slipping on the shaft [1].
+*   The motor may be overheated [1].
+*   The extension cord may be too long [1].
+*   The circuit board, potentiometer, run capacitor, FOR/OFF/REV switch, or motor/motor bearings may be at fault [1].
+
+**Power Considerations:**
+*   Too little power can cause the spindle to stall or chatter [2].
+*   Too much power can overload the motor and drive, which stresses the motor, drive, and brushes [2].
+
+**Safety:**
+*   Before beginning a two-finger pull test, it is recommended to take photos of the inside of the electrical cabinet [5].
+*   To determine if a wire is loose, the machine and PathPilot controller must be powered off [5]."
+What lubrication interval should the automatic oiler use at a 50% duty cycle?,1,True,0.0,The information is not found in the manuals.,Not found in the manuals.
+What actuation time should the automatic oiler be set to?,1,False,1.0,,"The recommended actuation time depends on the duty cycle of the application [4][5].
+
+*   For a 100% Duty Cycle, the actuation time is 7 seconds [4].
+*   For a 75% Duty Cycle, the actuation time is 5 seconds [4].
+*   For a 50% Duty Cycle, the actuation time is 4 seconds [5].
+
+Safety
+*   To avoid potential equipment damage, do not set the actuation time to more than three minutes [5]."
+When is a spindle run-in procedure required?,1,False,1.0,,"A spindle run-in procedure is required:
+
+*   By the customer before the spindle is placed into operation [1].
+*   After extended periods of transportation, storage, or no-operation, specifically for motorized spindles that use permanent grease lubrication [1].
+*   When the bearings are replaced [1].
+*   It is recommended to be carried out frequently for motors that have been stored for a long time (such as spare motors) to maintain the motor's operating ability [1].
+*   A check is necessary if there has been long storage periods or machine down time, as the internal distribution of the grease may have changed [4].
+
+**Safety**
+*   If the bearing temperature reaches 130 degrees F or higher during the run-in procedure, or if the temperature increases more than 5 degrees F in one minute, the spindle must be immediately shut off and allowed to cool to room temperature [5]."
+After long downtime how do you decide whether a grease-lubricated spindle must be run in again?,1,False,1.0,,"Refer to the recorded temperature of the spindle during the start-up phase [1]. If this temperature does not exceed the temperature indicated on the product test certificate by 50° F, there is no need to repeat the running in process [1]."
+How often should coolant pH be checked?,1,False,1.0,,pH levels should be checked at least weekly [1].
+What tool is used to measure coolant concentration on the shop floor?,1,False,1.0,,"A refractometer is the tool used to measure coolant concentration on the shop floor [2][3].
+
+Safety
+*   Hazardous Waste: Only dispose of coolant as advised by local environmental protection authorities. You must not dispose of coolant in a septic system or a sewer [5]."
+What does a high coolant pH value indicate?,1,False,1.0,,"A higher pH (alkali) value indicates that incorrect materials may have been put into the machine tool sump [1]. It can also indicate that there is an excessive amount of biocide or machine cleaner within the system, or that the coolant concentration could be high [1]."
+What is the difference between a lockout device and a tagout device?,1,False,1.0,,"Lockout devices are positive restraints that cannot be removed without a key or other unlocking mechanism, or through extraordinary means such as bolt cutters [1]. Lockout devices hold energy-isolation devices in a safe or ""off"" position [3]. In contrast, tagout devices are prominent warning devices that an authorized employee fastens to energy-isolating devices [1]. Tagout devices are easier to remove [1] and are essentially warning devices that do not provide the physical restraint of a lock [2].
+
+OSHA considers lockout devices to be more secure and more effective than tagout devices in protecting employees from hazardous energy [2], as tagout devices provide less protection than lockout devices [1].
+
+Safety
+Tagout devices may evoke a false sense of security [2]."
+What must the authorized employee check about stored or residual energy before starting work?,1,False,1.0,,"The authorized employee must take steps to render all potential hazardous stored or residual energy safe [2]. Furthermore, if there is a possibility of reaccumulation of hazardous energy, the employee must regularly verify during service and maintenance that such energy has not reaccumulated to hazardous levels [2].
+
+Safety:
+*   Lockout/tagout practices safeguard employees from the unexpected energization or startup of machinery and equipment, or the release of hazardous energy during service or maintenance activities [3].
+*   The employer must ensure that the worker(s) perform verification steps regularly to detect reaccumulation of stored energy before it has the potential to cause injury [1]."
+What is the point of operation on a machine?,1,False,1.0,,"The point of operation is where the hazard occurs during specific actions:
+
+*   During Punching Action, the hazard occurs at the point of operation where the employee typically inserts, holds, or withdraws the stock by hand [4].
+*   For Shearing Action, the hazard occurs at the point of operation where the employee typically inserts, holds, or withdraws the stock by hand [4].
+*   For Bending Action, the hazard occurs at the point of operation where the employee typically inserts, holds, or withdraws the stock by hand [4]."
+What are in-running nip points?,1,False,1.0,,"In-running nip points, also known as ""pinch points,"" develop when two parts move together and at least one of those parts moves in rotary or circular motion [1]. They occur when machine parts move toward each other or when one part moves past a stationary object [1].
+
+Typical examples of nip points include:
+*   Gears, rollers, belt drives, and pulleys [1].
+*   When a chain contacts a sprocket, or at drives, terminals, take-ups, and idlers [2].
+
+In roll-forming and roll-bending machines, in-running nip points are a common type of point of operation hazard [3]."
+What is the warranty period for the VM-200 spindle motor?,0,True,,,Not found in the manuals.
+How do I calibrate the laser tool setter on the HM-500?,0,True,,,Not found in the manuals.
+What does a replacement spindle bearing cost?,0,True,,,Not found in the manuals.
+Who is the maintenance manager for Line 2?,0,True,,,Not found in the manuals.
