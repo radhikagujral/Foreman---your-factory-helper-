@@ -139,3 +139,4 @@ xgboost==3.4.1
 xxhash==4.1.0
 yarl==1.25.1
 zstandard==0.26.0
+streamlit
