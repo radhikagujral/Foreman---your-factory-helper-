@@ -9,8 +9,6 @@ CLI:
   python -m foreman.workorders approve 1 "Kinjal" ["optional note"]
   python -m foreman.workorders reject 1 "Kinjal" "reason (required)"
 """
-
-# Approve and reject are deliberately not agent tools, so only a person can release a work order
 import json
 import sys
 from datetime import datetime
@@ -168,6 +166,32 @@ def list_work_orders(status=None):
     with get_conn() as conn:
         rows = conn.execute(sql + " ORDER BY id DESC", args).fetchall()
     return [_row(r) for r in rows]
+
+
+def edit_work_order(wo_id, steps=None, safety=None, parts=None, priority=None):
+    """Human only: a supervisor changes a pending work order before approving it."""
+    ensure_table()
+    changes = {}
+    if steps is not None:
+        changes["steps"] = json.dumps(_as_list(steps))
+    if safety is not None:
+        changes["safety"] = json.dumps(_as_list(safety))
+    if parts is not None:
+        changes["parts"] = json.dumps([p.upper() for p in _as_list(parts)])
+    if priority is not None:
+        if priority not in LEVELS:
+            return {"error": f"priority must be one of {LEVELS}"}
+        changes["priority"] = priority
+    with get_conn() as conn:
+        r = conn.execute("SELECT status FROM work_orders WHERE id = ?", (int(wo_id),)).fetchone()
+        if r is None:
+            return {"error": f"No work order {wo_id}"}
+        if r["status"] != "pending_approval":
+            return {"error": f"Work order {wo_id} is already {r['status']}."}
+        if changes:
+            sets = ", ".join(f"{k} = ?" for k in changes)
+            conn.execute(f"UPDATE work_orders SET {sets} WHERE id = ?", (*changes.values(), int(wo_id)))
+    return get_work_order(wo_id)
 
 
 def _review(wo_id, new_status, reviewer, note):

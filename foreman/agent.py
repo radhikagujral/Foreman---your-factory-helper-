@@ -37,9 +37,9 @@ MAX_STEPS = 8            # stop runaway loops
 MAX_RESULT_CHARS = 8000  # keep tool results from flooding the context window
 
 
-def run_tool(name, args):
+def run_tool(name, args, exclude_tools=()):
     """Call one tool by name. Errors go back to the model instead of crashing the loop."""
-    fn = FUNCTIONS.get(name)
+    fn = None if name in exclude_tools else FUNCTIONS.get(name)
     if fn is None:
         return {"error": f"unknown tool '{name}'"}
     try:
@@ -48,11 +48,12 @@ def run_tool(name, args):
         return {"error": f"{type(e).__name__}: {e}"}
 
 
-def run_agent(question, history=None, verbose=True):
+def run_agent(question, history=None, verbose=True, exclude_tools=()):
     messages = [{"role": "system", "content": SYSTEM}]
     messages += history or []
     messages.append({"role": "user", "content": question})
     trace = []
+    tools = [s for s in TOOL_SCHEMAS if s["function"]["name"] not in exclude_tools]
 
     for step in range(1, MAX_STEPS + 1):
         if verbose:
@@ -60,7 +61,7 @@ def run_agent(question, history=None, verbose=True):
         resp = client.chat.completions.create(
             model=LLM_MODEL,
             messages=messages,
-            tools=TOOL_SCHEMAS,
+            tools=tools,
             temperature=0,
         )
         msg = resp.choices[0].message
@@ -80,7 +81,7 @@ def run_agent(question, history=None, verbose=True):
             name = tc.function.name
             try:
                 args = json.loads(tc.function.arguments or "{}")
-                result = run_tool(name, args)
+                result = run_tool(name, args, exclude_tools)
             except json.JSONDecodeError:
                 args, result = {}, {"error": "tool arguments were not valid JSON"}
 

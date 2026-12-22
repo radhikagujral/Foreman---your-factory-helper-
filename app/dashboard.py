@@ -1,23 +1,26 @@
-"""Foreman dashboard: plant status, chat with the agent, and work order approval.
+"""Foreman dashboard: plant status, alert workflows, chat with the agent, and work order approval.
 
-Run from the project root:  streamlit run app/dashboard.py
+Run from the project root:  ./run_dashboard.sh
 """
 import os
 os.environ.setdefault("OMP_NUM_THREADS", "1")  # avoid OpenMP clash between PyTorch and XGBoost
 import xgboost  # noqa: F401  load XGBoost's OpenMP before PyTorch's
 
 import json
-import subprocess, sys
-
+import subprocess
+import sys
 
 import pandas as pd
 import streamlit as st
 
 from foreman.agent import run_agent
 from foreman.db import get_conn
+from foreman.monitor import scan_once
 from foreman.simulate import inject_fault
 from foreman.tools import SENSORS, get_machine_info, list_at_risk_machines
-from foreman.workorders import approve_work_order, list_work_orders, reject_work_order
+from foreman.workflow import list_runs, reset_runs, resume, run_for_work_order
+from foreman.workorders import (LEVELS, approve_work_order, edit_work_order,
+                                list_work_orders, reject_work_order)
 
 st.set_page_config(page_title="Foreman", layout="wide")
 
@@ -55,13 +58,30 @@ def show_trace(trace):
             st.json(json.loads(json.dumps(t["result"], default=str)), expanded=False)
 
 
-def handle_review(result):
-    if "error" in result:
-        st.error(result["error"])
+def review(wo_id, action, reviewer, note, edits=None):
+    """Approve, reject or edit. If an alert workflow is waiting on this order, resume it;
+    otherwise (the order came from the chat) update the order directly."""
+    run = run_for_work_order(wo_id)
+    if run and run["status"] == "awaiting_approval":
+        result = resume(run["thread_id"], action, reviewer, note, edits)
+        ok = result["status"] in ("approved", "rejected")
+        message = f"Work order #{wo_id} {result['status']}" if ok else result.get("error")
     else:
-        st.toast(f"Work order #{result['id']} {result['status']}")
+        if action == "edit":
+            edited = edit_work_order(wo_id, **(edits or {}))
+            if "error" in edited:
+                st.error(edited["error"])
+                return
+            action = "approve"
+        result = (approve_work_order if action == "approve" else reject_work_order)(wo_id, reviewer, note)
+        ok = "error" not in result
+        message = f"Work order #{wo_id} {result['status']}" if ok else result["error"]
+    if ok:
+        st.toast(message)
         st.cache_data.clear()
         st.rerun()
+    else:
+        st.error(message)
 
 
 # ---------- sidebar ----------
@@ -71,37 +91,54 @@ with st.sidebar:
     st.caption("Maintenance copilot for a CNC machine shop. Demo data.")
     reviewer = st.text_input("Supervisor name", placeholder="Needed to approve or reject")
     st.divider()
-    st.subheader("Demo controls")
-    demo_machine = st.selectbox("Inject a fault into", [f"M-{i:02d}" for i in range(1, 13)], index=6)
+    st.subheader("Monitor")
+    if st.button("Run monitor now"):
+        with st.spinner("Scanning machines and diagnosing new alerts (a few minutes per alert)..."):
+            started = scan_once(verbose=False)
+        st.cache_data.clear()
+        st.success(f"Started {len(started)} alert workflow(s)" if started else "No new alerts")
+    st.divider()
+    st.subheader("Demo mode: simulate a fault")
+    demo_machine = st.selectbox("Machine", [f"M-{i:02d}" for i in range(1, 13)], index=6)
     if st.button("Inject fault"):
         inject_fault(demo_machine)
         st.cache_data.clear()
         st.success(f"Fault injected into {demo_machine}")
-    if st.button("Refresh data"):
-        st.cache_data.clear()
     if st.button("Reset factory"):
         subprocess.run([sys.executable, "-m", "foreman.simulate"], check=True)
+        reset_runs()
         st.cache_data.clear()
         st.rerun()
+    if st.button("Refresh data"):
+        st.cache_data.clear()
 
 pending = list_work_orders("pending_approval")
 status_tab, chat_tab, wo_tab = st.tabs(
     ["Plant status", "Ask Foreman", f"Work orders ({len(pending)} pending)"])
 
 
-# ---------- tab 1: plant status ----------
+# ---------- tab 1: plant status and alert workflows ----------
 
 with status_tab:
     df = plant_status()
-    c1, c2, c3 = st.columns(3)
+    runs = list_runs()
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("Machines", len(df))
     c2.metric("Failure alerts", int(df["alert"].sum()) if len(df) else 0)
-    c3.metric("Work orders awaiting approval", len(pending))
+    c3.metric("Awaiting approval", len(pending))
+    c4.metric("Needs manual review", sum(r["status"] == "needs_manual_review" for r in runs))
 
     st.dataframe(df, hide_index=True, column_config={
         "risk": st.column_config.ProgressColumn("risk", min_value=0.0, max_value=1.0, format="%.2f"),
         "alert": st.column_config.CheckboxColumn("alert"),
     })
+
+    st.subheader("Alert workflows")
+    if runs:
+        st.dataframe(pd.DataFrame(runs)[["machine_id", "started_at", "status", "work_order_id", "error"]],
+                     hide_index=True)
+    else:
+        st.caption("No alert workflows yet. Click Run monitor now in the sidebar.")
 
     if len(df):
         machine = st.selectbox("Machine details", df["machine"], index=0)
@@ -123,7 +160,7 @@ with status_tab:
 
 with chat_tab:
     st.caption("Ask about a machine. Foreman checks the model, the SOPs and the stores, "
-               "and drafts a work order when there is an alert. Runs on a local model, so answers take a minute or two.")
+               "and can draft a work order. Runs on a local model, so answers take a minute or two.")
     if "messages" not in st.session_state:
         st.session_state.messages = []
 
@@ -135,28 +172,29 @@ with chat_tab:
 
     question = st.chat_input("e.g. What is the failure risk for M-07 and what should we do?")
     if question:
-        # Last few turns only, as plain text, so the context stays small.
         history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages][-6:]
         st.session_state.messages.append({"role": "user", "content": question})
         with st.spinner("Foreman is checking the plant..."):
             out = run_agent(question, history=history, verbose=False)
         st.session_state.messages.append(
             {"role": "assistant", "content": out["answer"] or "", "trace": out["trace"]})
-        st.cache_data.clear()      # the agent may have drafted a work order
+        st.cache_data.clear()
         st.rerun()
 
 
 # ---------- tab 3: work orders (human in the loop) ----------
 
 with wo_tab:
-    st.caption("The agent can only draft work orders. A supervisor approves or rejects them here (SOP-07).")
+    st.caption("Foreman can only draft work orders. A supervisor approves, edits or rejects them here (SOP-07).")
     if not pending:
         st.info("No work orders waiting for approval.")
 
     for wo in pending:
+        run = run_for_work_order(wo["id"])
         with st.container(border=True):
             st.markdown(f"#### #{wo['id']}  {wo['title']}")
-            st.markdown(f"**Priority: {wo['priority']}** · drafted by {wo['created_by']} at {wo['created_at']}")
+            origin = "alert workflow" if run else "chat"
+            st.markdown(f"**Priority: {wo['priority']}** · from the {origin} · drafted at {wo['created_at']}")
             for reason in wo["priority_reasons"]:
                 st.caption(reason)
             st.markdown(f"**Evidence:** {wo['evidence']}")
@@ -165,12 +203,21 @@ with wo_tab:
             safety_col.markdown("**Safety**\n\n" + "\n".join(f"- {s}" for s in wo["safety"]))
             st.markdown(f"**Parts:** {', '.join(wo['parts']) or 'none'} · "
                         f"**Sources:** {', '.join(wo['sources']) or 'none'}")
+
+            with st.expander("Edit before approving"):
+                new_steps = st.text_area("Steps, one per line", "\n".join(wo["steps"]), key=f"steps_{wo['id']}")
+                new_priority = st.selectbox("Priority", LEVELS, index=LEVELS.index(wo["priority"]),
+                                            key=f"prio_{wo['id']}")
+                if st.button("Save edits and approve", key=f"edit_{wo['id']}"):
+                    review(wo["id"], "edit", reviewer, "edited by supervisor",
+                           {"steps": new_steps, "priority": new_priority})
+
             note = st.text_input("Note (required to reject)", key=f"note_{wo['id']}")
             approve_col, reject_col, _ = st.columns([1, 1, 4])
             if approve_col.button("Approve", key=f"approve_{wo['id']}", type="primary"):
-                handle_review(approve_work_order(wo["id"], reviewer, note))
+                review(wo["id"], "approve", reviewer, note)
             if reject_col.button("Reject", key=f"reject_{wo['id']}"):
-                handle_review(reject_work_order(wo["id"], reviewer, note))
+                review(wo["id"], "reject", reviewer, note)
 
     st.subheader("History")
     done = [w for w in list_work_orders() if w["status"] != "pending_approval"]
