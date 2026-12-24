@@ -11,16 +11,25 @@ requires-python = ">=3.13"
 # Direct dependencies only. Exact versions are pinned in requirements.txt.
 dependencies = [
     "chromadb",
+    "joblib",
     "langchain-text-splitters",
+    "langgraph",
+    "langgraph-checkpoint-sqlite",
     "mcp",
+    "numpy",
     "openai",
+    "pandas",
     "pymupdf4llm",
     "python-dotenv",
     "rank-bm25",
+    "scikit-learn",
     "sentence-transformers",
     "streamlit",
     "xgboost",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest"]
 
 [tool.setuptools]
 packages = ["foreman"]

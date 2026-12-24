@@ -12,10 +12,11 @@ import time
 from datetime import datetime, timedelta
 
 from .tools import list_at_risk_machines
-from .workflow import list_runs, start_alert
+from .workflow import FINAL, list_runs, start_alert
 from .workorders import list_work_orders
 
 COOLDOWN_HOURS = 8   # one shift: after a work order, don't raise another for the same machine this soon
+RETRY_MINUTES = 30   # after a failed run (e.g. Ollama was down), wait this long before trying that machine again
 
 
 def recently_handled(machine_id, reading_time, cooldown_hours=COOLDOWN_HOURS):
@@ -34,21 +35,36 @@ def recently_handled(machine_id, reading_time, cooldown_hours=COOLDOWN_HOURS):
     return False
 
 
+def recently_failed(machine_id, runs, retry_minutes=RETRY_MINUTES):
+    """True if a run for this machine failed recently, so a broken setup doesn't retry every scan."""
+    for r in runs:
+        if r["machine_id"] == machine_id and r["status"] == "needs_manual_review" and r.get("started_at"):
+            if datetime.now() - datetime.fromisoformat(r["started_at"]) < timedelta(minutes=retry_minutes):
+                return True
+    return False
+
+
 def scan_once(verbose=True, cooldown_hours=COOLDOWN_HOURS):
-    """Start a workflow for every alerting machine that has no open run
-    and no work order already covering this alert."""
-    busy = {r["machine_id"] for r in list_runs(open_only=True)}
+    """Start a workflow for every alerting machine that has no open run,
+    no recent failed run and no work order already covering this alert."""
+    runs = list_runs()
+    busy = {r["machine_id"] for r in runs if r["status"] not in FINAL}
     started = []
     for m in list_at_risk_machines(top_n=100):
-        if not m.get("alert") or m["machine_id"] in busy:
+        mid = m.get("machine_id")
+        if not m.get("alert") or mid in busy:
             continue
-        if recently_handled(m["machine_id"], m.get("reading_time"), cooldown_hours):
+        if recently_handled(mid, m.get("reading_time"), cooldown_hours):
             if verbose:
-                print(f"{m['machine_id']}: alert already covered by a recent work order, skipping.")
+                print(f"{mid}: alert already covered by a recent work order, skipping.")
+            continue
+        if recently_failed(mid, runs):
+            if verbose:
+                print(f"{mid}: last run failed less than {RETRY_MINUTES} min ago, will retry later.")
             continue
         if verbose:
-            print(f"Alert on {m['machine_id']} (risk {m.get('risk')}): starting workflow...", flush=True)
-        result = start_alert(m["machine_id"])
+            print(f"Alert on {mid} (risk {m.get('risk')}): starting workflow...", flush=True)
+        result = start_alert(mid)          # never raises: failures come back as needs_manual_review
         started.append(result)
         if verbose:
             print(f"  -> {result}", flush=True)
@@ -67,5 +83,8 @@ if __name__ == "__main__":
         scan_once(cooldown_hours=args.cooldown_hours)
     else:
         while True:
-            scan_once(cooldown_hours=args.cooldown_hours)
+            try:
+                scan_once(cooldown_hours=args.cooldown_hours)
+            except Exception as e:          # e.g. database briefly locked: log it and keep watching
+                print(f"Scan failed: {type(e).__name__}: {e}", flush=True)
             time.sleep(args.every)

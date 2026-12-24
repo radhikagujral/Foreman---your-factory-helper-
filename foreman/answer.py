@@ -1,8 +1,11 @@
+import os
+
 from openai import OpenAI
-from .config import LLM_MODEL,LLM_BASE_URL
+from .config import LLM_MODEL, LLM_BASE_URL
 from .retrieve import search
 
-client = OpenAI(base_url=LLM_BASE_URL)
+# Ollama ignores the key, but the OpenAI library refuses to start without one.
+client = OpenAI(base_url=LLM_BASE_URL, api_key=os.getenv("OPENAI_API_KEY") or "ollama")
 SYSTEM = """You are Foreman, a maintenance assistant for a CNC machining plant.
 Answer ONLY using the numbered passages provided. Cite every statement like [1] or [2][3].
 If the passages contain safety warnings relevant to the task, list them under "Safety".

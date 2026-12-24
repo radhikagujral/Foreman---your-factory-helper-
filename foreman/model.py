@@ -76,7 +76,10 @@ def predict_failure_risk(machine_id: str) -> dict:
     """Failure risk for a machine's latest reading, with the likely failure type and unusual readings."""
     global _bundle
     if _bundle is None:
-        _bundle = joblib.load(MODELS / "failure_model.joblib")
+        path = MODELS / "failure_model.joblib"
+        if not path.exists():
+            raise FileNotFoundError(f"No trained model at {path}. Train it first: python -m foreman.model")
+        _bundle = joblib.load(path)
     b = _bundle
     with get_conn() as conn:
         row = pd.read_sql("SELECT * FROM sensor_readings WHERE machine_id = ? ORDER BY ts DESC LIMIT 1",
@@ -94,12 +97,11 @@ def predict_failure_risk(machine_id: str) -> dict:
             unusual.append(f"{f} = {v:.1f}, above the normal range (95th percentile {hi:.1f})")
         elif v < lo:
             unusual.append(f"{f} = {v:.1f}, below the normal range (5th percentile {lo:.1f})")
-    return {"machine_id": machine_id, "reading_time": row["ts"].iloc[0], "risk": round(risk, 3),
-            "alert": risk >= b["threshold"],
-            "likely_failure_type": FAILURE_NAMES[b["type_clf"].predict(x)[0]] if risk >= b["threshold"] / 2 else None,
+    return {"machine_id": machine_id, "reading_time": str(row["ts"].iloc[0]), "risk": round(risk, 3),
+            "alert": bool(risk >= b["threshold"]),
+            "likely_failure_type": FAILURE_NAMES[str(b["type_clf"].predict(x)[0])] if risk >= b["threshold"] / 2 else None,
             "unusual_readings": unusual}
     
 
 if __name__ == "__main__":
     train()
-

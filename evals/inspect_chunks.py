@@ -1,6 +1,10 @@
 import random
 import re
 from collections import Counter
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))   # find foreman even without `pip install -e .`
+
 from foreman.store import collection
 
 col = collection()

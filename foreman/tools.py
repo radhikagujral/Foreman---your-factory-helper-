@@ -1,5 +1,8 @@
+import re
+
 import numpy as np
 import pandas as pd
+from .config import DOCS
 from .db import get_conn
 from .model import predict_failure_risk as _predict_risk
 from .retrieve import search
@@ -52,7 +55,33 @@ def predict_failure_risk(machine_id: str):
     if isinstance(result, dict) and "error" not in result:
         result["sop"] = FAILURE_SOP.get(result.get("likely_failure_type"))
         result["model"] = _machine_model(machine_id)
+        if result.get("alert") and result["sop"]:
+            # The SOP's parts, already checked for fit and stock on this machine (no guessing needed).
+            sop_parts = []
+            for p in get_sop(result["sop"]).get("part_numbers", []):
+                found = check_spare_parts(p, machine_id)
+                for row in (found if isinstance(found, list) else []):
+                    if row.get("part_no") == p:
+                        sop_parts.append({k: row.get(k) for k in ("part_no", "name", "qty_in_stock", "fits_this_machine")})
+            result["sop_parts"] = sop_parts
     return result
+
+
+MACHINE_MODELS = {"VM-200", "VM-350", "HM-500"}
+
+
+def get_sop(sop_id: str):
+    """The full text of one shop SOP, e.g. 'SOP-03', plus the part numbers it names."""
+    m = re.fullmatch(r"\s*(?:SOP)?[\s_-]*0*(\d{1,2})\s*", str(sop_id), re.I)   # SOP-03, sop 3, SOP03, 3
+    if not m:
+        return {"error": f"'{sop_id}' is not an SOP id; use e.g. SOP-03"}
+    files = sorted((DOCS / "sops").glob(f"sop{int(m.group(1)):02d}_*.md"))
+    if not files:
+        return {"error": f"No SOP-{int(m.group(1)):02d} found"}
+    text = files[0].read_text(encoding="utf-8")
+    parts = sorted({p for p in re.findall(r"\b[A-Z]{2}-\d{1,4}[A-Z]?\b", text) if p not in MACHINE_MODELS})
+    return {"sop_id": f"SOP-{int(m.group(1)):02d}", "title": text.splitlines()[0].lstrip("# ").strip(),
+            "part_numbers": parts, "text": text}
 
 
 def search_manuals(query: str, doc_type: str = "any"):
@@ -100,8 +129,8 @@ TOOL_SCHEMAS = [
          {**MID, "n_readings": {"type": "integer", "description": "How many recent readings, default 36 (6 hours)"}},
          ["machine_id"]),
     tool("predict_failure_risk", "Run the ML model on a machine's latest reading: failure risk (0-1), "
-         "whether it's an alert, likely failure type, unusual readings, the matching SOP id "
-         "and the machine's model.", MID, ["machine_id"]),
+         "whether it's an alert, likely failure type, unusual readings, the matching SOP id, "
+         "the machine's model, and sop_parts: the SOP's parts with stock and whether each fits this machine.", MID, ["machine_id"]),
     tool("search_manuals", "Search equipment manuals, SOPs and safety documents. Returns passages with sources. "
          "Use specific queries, e.g. 'SOP-04 overstrain torque overload procedure'.",
          {"query": {"type": "string"},
@@ -110,10 +139,15 @@ TOOL_SCHEMAS = [
                                       "'sop' = the shop's own repair procedures (best for responding to a failure), "
                                       "'manual' = manufacturer manuals, 'safety' = OSHA guides."}},
          ["query"]),
-    tool("check_spare_parts", "Check stock of a spare part by name or part number. "
-         "Pass machine_id to see whether each part fits that machine (fits_this_machine).",
+    tool("get_sop", "Get the FULL text of one shop SOP by id (e.g. 'SOP-03' power failure, 'SOP-05' lockout/tagout), "
+         "including all steps, safety rules and the part numbers it names (part_numbers). Use this whenever you "
+         "know which SOP applies, instead of searching for pieces of it.",
+         {"sop_id": {"type": "string", "description": "e.g. SOP-03"}}, ["sop_id"]),
+    tool("check_spare_parts", "Check stock of any spare part by name or part number, e.g. 'coolant filter', "
+         "'impeller' or 'SB-7205'. machine_id is optional: pass it only to see whether each part fits "
+         "that machine (fits_this_machine); leave it out for a plain stock check.",
          {"part": {"type": "string", "description": "Part name or number, e.g. 'spindle bearing' or 'SB-7205'"},
-          **MID},
+          "machine_id": {"type": "string", "description": "Optional. Machine ID, e.g. M-07, to check fit"}},
          ["part"]),
     tool("list_at_risk_machines", "List the machines with the highest failure risk right now.",
          {"top_n": {"type": "integer"}}, []),
@@ -133,6 +167,6 @@ TOOL_SCHEMAS = [
 ]
 
 FUNCTIONS = {"get_machine_info": get_machine_info, "get_sensor_history": get_sensor_history,
-             "predict_failure_risk": predict_failure_risk, "search_manuals": search_manuals,
+             "predict_failure_risk": predict_failure_risk, "search_manuals": search_manuals, "get_sop": get_sop,
              "check_spare_parts": check_spare_parts, "list_at_risk_machines": list_at_risk_machines,
              "draft_work_order": draft_work_order, "list_work_orders": list_work_orders}

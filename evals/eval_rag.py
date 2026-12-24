@@ -14,6 +14,10 @@ import json
 import re
 from pathlib import Path
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))   # find foreman even without `pip install -e .`
+
 from foreman.answer import SYSTEM, client, format_passages
 from foreman.config import LLM_MODEL
 from foreman.retrieve import search

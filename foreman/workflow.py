@@ -23,6 +23,7 @@ from langgraph.types import Command, interrupt
 
 from .agent import client, run_agent
 from .config import DATA, LLM_MODEL
+from .db import _ClosingConnection
 from .tools import predict_failure_risk
 from .workorders import (approve_work_order, draft_work_order, edit_work_order,
                          get_work_order, reject_work_order)
@@ -187,7 +188,7 @@ def get_graph():
         g.add_conditional_edges("draft", after_draft, ["await_approval", END])
         g.add_edge("await_approval", "finalize")
         g.add_conditional_edges("finalize", after_finalize, ["await_approval", END])
-        conn = sqlite3.connect(WORKFLOW_DB, check_same_thread=False)
+        conn = sqlite3.connect(WORKFLOW_DB, check_same_thread=False, timeout=30)
         _graph = g.compile(checkpointer=SqliteSaver(conn))
         _ensure_runs_table()
     return _graph
@@ -196,7 +197,7 @@ def get_graph():
 # ---------- a small table listing every run, for the dashboard and the monitor ----------
 
 def _runs_conn():
-    c = sqlite3.connect(WORKFLOW_DB)
+    c = sqlite3.connect(WORKFLOW_DB, timeout=30, factory=_ClosingConnection)   # closes after `with`
     c.row_factory = sqlite3.Row
     return c
 
@@ -219,16 +220,33 @@ def _record(thread_id, machine_id=None):
 # ---------- what the monitor and the dashboard call ----------
 
 def start_alert(machine_id):
-    """Start a run for one alert. Returns when it finishes or pauses for approval."""
+    """Start a run for one alert. Returns when it finishes or pauses for approval.
+    The run is listed (status 'starting') before it begins, so a second scan doesn't start a duplicate,
+    and an unexpected crash marks it 'needs_manual_review' instead of losing it."""
+    get_graph()
     thread_id = f"alert-{machine_id}-{datetime.now():%Y%m%d%H%M%S}-{uuid.uuid4().hex[:6]}"
-    config = {"configurable": {"thread_id": thread_id}}
-    get_graph().invoke({"machine_id": machine_id, "status": "new"}, config)
+    with _runs_conn() as c:
+        c.execute("INSERT INTO alert_runs (thread_id, machine_id, started_at, status) VALUES (?,?,?,?)",
+                  (thread_id, machine_id, datetime.now().isoformat(timespec="seconds"), "starting"))
+    try:
+        get_graph().invoke({"machine_id": machine_id, "status": "new"}, {"configurable": {"thread_id": thread_id}})
+    except Exception as e:
+        with _runs_conn() as c:
+            c.execute("UPDATE alert_runs SET status = 'needs_manual_review', error = ? WHERE thread_id = ?",
+                      (f"{type(e).__name__}: {e}", thread_id))
+        return {"thread_id": thread_id, "status": "needs_manual_review", "work_order_id": None,
+                "error": f"{type(e).__name__}: {e}"}
     return _record(thread_id, machine_id)
 
 
 def resume(thread_id, action, reviewer, note="", edits=None):
     """Give the paused run the supervisor's decision: approve, reject or edit."""
     config = {"configurable": {"thread_id": thread_id}}
+    snapshot = get_graph().get_state(config)
+    if "await_approval" not in (snapshot.next or ()):
+        status = snapshot.values.get("status") if snapshot.values else None
+        return {"thread_id": thread_id, "status": status, "work_order_id": (snapshot.values or {}).get("work_order_id"),
+                "error": f"This run is not waiting for approval (status: {status or 'unknown run'})."}
     get_graph().invoke(Command(resume={"action": action, "reviewer": reviewer,
                                        "note": note, "edits": edits or {}}), config)
     return _record(thread_id)

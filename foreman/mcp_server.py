@@ -100,6 +100,14 @@ def search_manuals(query: str, doc_type: str = "any") -> list:
 
 @mcp.tool()
 @audited
+def get_sop(sop_id: str) -> dict:
+    """Full text of one shop SOP by id, e.g. 'SOP-03' (power failure) or 'SOP-05' (lockout/tagout),
+    with the part numbers it names."""
+    return T.get_sop(sop_id)
+
+
+@mcp.tool()
+@audited
 def check_spare_parts(part: str, machine_id: str = "") -> list | dict:
     """Stock of a spare part by name or part number. Pass machine_id to see fits_this_machine."""
     return T.check_spare_parts(part, machine_id)
