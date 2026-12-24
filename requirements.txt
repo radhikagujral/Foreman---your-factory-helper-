@@ -92,6 +92,7 @@ pymupdf4llm==2.2
 pymupdf_layout==2.2
 PyPika==0.51.1
 pyproject_hooks==1.3.3
+pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-multipart==0.0.34

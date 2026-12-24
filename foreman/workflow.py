@@ -10,7 +10,9 @@ The graph's progress is saved in data/workflows.db, so a run can wait for
 approval for hours (even across restarts) and then carry on.
 """
 import json
+import re
 import sqlite3
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
@@ -96,6 +98,9 @@ def _structure(diagnosis: str) -> dict:
 def draft(state: AlertState):
     """Save the diagnosis as a work order, pending approval."""
     s = _structure(state["diagnosis"])
+    # Sources = only the documents the diagnosis actually cites, not everything the agent searched.
+    cited = sorted(set(re.findall(r"\b(?:SOP-\d+|MAN-[A-Z0-9-]+|SAF-[A-Z-]+)\b", state["diagnosis"])))
+    s["sources"] = cited or s["sources"]
     evidence = f"Model risk {state.get('risk')}; unusual readings: {state.get('unusual_readings')}"
     result = draft_work_order(
         machine_id=state["machine_id"],
@@ -215,7 +220,7 @@ def _record(thread_id, machine_id=None):
 
 def start_alert(machine_id):
     """Start a run for one alert. Returns when it finishes or pauses for approval."""
-    thread_id = f"alert-{machine_id}-{datetime.now():%Y%m%d%H%M%S}"
+    thread_id = f"alert-{machine_id}-{datetime.now():%Y%m%d%H%M%S}-{uuid.uuid4().hex[:6]}"
     config = {"configurable": {"thread_id": thread_id}}
     get_graph().invoke({"machine_id": machine_id, "status": "new"}, config)
     return _record(thread_id, machine_id)
