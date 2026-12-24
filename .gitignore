@@ -10,3 +10,5 @@ data/docs/manuals/
 data/docs/safety/
 .vscode/
 *.egg-info/
+data/mcp_audit.jsonl
+data/workflows.db
